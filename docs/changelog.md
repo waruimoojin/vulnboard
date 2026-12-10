@@ -1,6 +1,15 @@
 # Journal des modifications
 
-## Phase 2 — Application (en cours)
+## Phase 2 — Application
+
+### 2026-12-10 — Le frontend
+
+- Interface React + TypeScript + Vite : connexion, tableau de bord (gravité, outils, statuts, tendance 30 jours), liste des vulnérabilités (filtres, pagination, détail, changement de statut pour les admins), file des rapports.
+- Token JWT en mémoire uniquement, déconnexion à l'expiration et au premier 401 (ADR 0010).
+- Données des rapports toujours affichées comme du texte ; emplacements jamais cliquables ; CSP stricte sans `unsafe-inline` en production.
+- Deux dépendances d'exécution (`react`, `react-dom`), `npm audit` propre.
+- API : `GET /api/v1/stats` et tri des vulnérabilités par gravité.
+- 13 tests frontend, 42 tests API, 28 tests worker (83 au total). Threat model : T06 ✅ en place.
 
 ### 2026-12-10 — Le worker
 

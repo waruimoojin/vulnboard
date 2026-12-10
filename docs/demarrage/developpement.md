@@ -36,6 +36,18 @@ python -m vulnboard_worker
 
 Le worker ne reçoit volontairement que l'URL de la base. Détails : [Le worker](../architecture/worker.md).
 
+## Lancer le frontend
+
+Dans un troisième terminal :
+
+```bash
+cd frontend
+npm ci
+npm run dev    # http://127.0.0.1:5173
+```
+
+Détails et sécurité : [Le frontend](../architecture/frontend.md).
+
 ## Configuration
 
 Toute la configuration passe par des variables d'environnement préfixées `VULNBOARD_`.

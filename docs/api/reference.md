@@ -24,6 +24,7 @@ La documentation interactive complète (OpenAPI) est disponible sur `http://loca
 | `DELETE` | `/api/v1/tokens/{id}` | `admin` | Révocation d'un token |
 | `POST` | `/api/v1/reports` | token d'ingestion | Envoi d'un rapport de scan (mis en file pour le worker) |
 | `GET` | `/api/v1/reports` | connecté | File des rapports et leur statut de traitement |
+| `GET` | `/api/v1/stats` | connecté | Agrégats du tableau de bord : ouvertes par gravité et par outil, répartition par statut, nouvelles détections par jour sur 30 jours |
 
 ## Exemples
 
@@ -77,7 +78,7 @@ Limites : 5 Mo par rapport, 32 niveaux d'imbrication JSON, 30 envois par minute 
 | `limit` | 1 à 100 (défaut 50) |
 | `offset` | ≥ 0 |
 
-Réponse : `{"items": [...], "total": 123, "limit": 50, "offset": 0}`.
+Réponse : `{"items": [...], "total": 123, "limit": 50, "offset": 0}`, triée par gravité (critique d'abord), puis par date de dernière détection.
 
 ## Codes d'erreur
 
