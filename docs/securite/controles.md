@@ -34,7 +34,13 @@ Cette page relie chaque menace du [threat model](threat-model.md) à son implém
 | T12 Fuite d'information | Le hash du mot de passe n'apparaît jamais dans les réponses | `api/app/schemas.py` (`UserOut`) | `test_me_avec_token` |
 | T13 Contrôle d'accès | Rôles `admin`/`viewer` vérifiés sur chaque route sensible | `api/app/deps.py` | `test_viewer_ne_peut_pas_changer_un_statut`, `test_viewer_ne_peut_pas_creer_d_utilisateur` |
 | T13 Contrôle d'accès | Rôle relu en base à chaque requête : une rétrogradation est immédiate | `api/app/deps.py` | `test_admin_retrograde_perd_ses_droits_immediatement` |
-| T06 XSS / clickjacking | En-têtes `Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options` | `api/app/main.py` | `test_en_tetes_de_securite_presents` |
+| T06 XSS / clickjacking | En-têtes `Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options` sur l'API | `api/app/main.py` | `test_en_tetes_de_securite_presents` |
+| T06 XSS | Données des rapports toujours affichées comme du texte, aucun `dangerouslySetInnerHTML` | `frontend/src/` | `affiche un titre malveillant comme du texte, sans l'exécuter` |
+| T06 XSS | Emplacements jamais transformés en liens (`javascript:` neutralisé) | `frontend/src/pages/Vulnerabilities.tsx` | `n'affiche jamais un emplacement comme un lien cliquable` |
+| T06 XSS / clickjacking | CSP stricte sans `unsafe-inline`, `frame-ancestors 'none'`, `connect-src 'self'` sur le frontend | `frontend/vite.config.ts` (puis nginx) | Vérification manuelle : application fonctionnelle sous CSP, aucune violation en console |
+| Vol de session | JWT en mémoire uniquement, jamais en `localStorage` / `sessionStorage` / cookie ; `credentials: "omit"` | `frontend/src/auth.tsx`, `frontend/src/api.ts` | `ne stocke jamais le token dans le navigateur`, `envoie le token uniquement dans l'en-tête Authorization` |
+| Vol de session | Déconnexion à l'expiration du JWT et au premier `401` | `frontend/src/auth.tsx` | `revient à l'écran de connexion sur un 401` |
+| T08 Supply chain | Deux dépendances d'exécution seulement, `npm audit` sans vulnérabilité, `package-lock.json` versionné | `frontend/package.json` | `npm audit` (bloquant en CI en phase 4) |
 
 ## Contrôles prévus
 

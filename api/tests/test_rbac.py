@@ -76,3 +76,17 @@ def test_admin_retrograde_perd_ses_droits_immediatement(client, db, admin, vuln)
 def test_pagination_limitee(client, viewer):
     r = client.get("/api/v1/vulnerabilities?limit=1000", headers=auth_header(client, viewer.email))
     assert r.status_code == 422
+
+
+def test_liste_triee_par_gravite(client, db, viewer):
+    from app.models import Severity, Vulnerability
+
+    for i, sev in enumerate([Severity.low, Severity.critical, Severity.medium]):
+        db.add(
+            Vulnerability(
+                fingerprint=str(i) * 64, tool="t", rule_id="r", title=sev.value, severity=sev
+            )
+        )
+    db.commit()
+    r = client.get("/api/v1/vulnerabilities", headers=auth_header(client, viewer.email))
+    assert [v["severity"] for v in r.json()["items"]] == ["critical", "medium", "low"]

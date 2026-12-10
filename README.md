@@ -2,11 +2,13 @@
 
 > Plateforme de centralisation des vulnérabilités, construite et déployée par un pipeline DevSecOps qui l'alimente avec ses propres rapports de scan.
 
-![statut](https://img.shields.io/badge/statut-en%20cours-orange) ![semaine](https://img.shields.io/badge/semaine-3%2F8-blue)
+![statut](https://img.shields.io/badge/statut-en%20cours-orange) ![semaine](https://img.shields.io/badge/semaine-4%2F8-blue)
 
 VulnBoard récupère les résultats des scanners de sécurité (Gitleaks, Semgrep, Trivy, Checkov, OWASP ZAP), les déduplique et les présente dans un tableau de bord avec suivi par gravité et par statut.
 
 Le projet sert surtout de démonstration d'une chaîne DevSecOps complète : sécurité dès la conception (threat model STRIDE), contrôles bloquants dans la CI, images signées vérifiées à l'admission, cluster Kubernetes durci et détection à l'exécution.
+
+![Tableau de bord de VulnBoard](docs/assets/tableau-de-bord.png)
 
 ## Points clés de sécurité
 
@@ -16,6 +18,7 @@ Le projet sert surtout de démonstration d'une chaîne DevSecOps complète : sé
 - **Zéro port entrant** : le cluster va chercher images, manifests et rapports (modèle pull)
 - **Kubernetes durci** : RBAC minimal, NetworkPolicies deny-all, Pod Security Standards `restricted`
 - **Détection à l'exécution** : Falco, alertes dans Grafana
+- **Frontend durci** : token en mémoire uniquement, CSP stricte sans `unsafe-inline`, données des scanners jamais interprétées comme du HTML
 - **Aucun secret recopié** : les valeurs détectées par Gitleaks ou Trivy ne sont jamais stockées par VulnBoard
 
 ## Démarrage rapide (API)
@@ -42,6 +45,12 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -e ../api -e ".[dev]"
 export VULNBOARD_DATABASE_URL=...   # même base que l'API, sans le secret JWT
 python -m vulnboard_worker
+```
+
+Frontend (troisième terminal) :
+
+```bash
+cd frontend && npm ci && npm run dev   # http://127.0.0.1:5173
 ```
 
 ## Documentation

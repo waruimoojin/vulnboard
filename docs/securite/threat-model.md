@@ -32,7 +32,7 @@ Statut de chaque contre-mesure : `prévu` → `🟡 partiel` → `✅ en place`.
 | T03 | S | ingestion (TB1/TB2) | Faux rapport envoyé avec un token volé | Token d'API dédié, scope `ingest` uniquement, stocké haché, révocable | Sem. 2-3 | ✅ en place |
 | T04 | T | api → postgres (TB3) | Injection SQL | ORM SQLAlchemy, requêtes paramétrées, règles Semgrep dédiées | Sem. 2-4 | prévu |
 | T05 | T | worker (TB2) | Rapport SARIF/JSON malformé ou piégé (fichier énorme, JSON imbriqué, zip bomb) | Validation par schéma Pydantic, taille max, profondeur max, timeout de parsing | Sem. 2-3 | ✅ en place |
-| T06 | T | frontend (TB1) | XSS via un champ de vulnérabilité (titre ou description issus d'un scanner) | Échappement React par défaut, pas de `dangerouslySetInnerHTML`, CSP stricte | Sem. 2-3 | prévu |
+| T06 | T | frontend (TB1) | XSS via un champ de vulnérabilité (titre ou description issus d'un scanner) | Échappement React par défaut, pas de `dangerouslySetInnerHTML`, CSP stricte | Sem. 2-3 | ✅ en place |
 | T07 | T | supply chain (TB2) | Image modifiée ou non issue de la CI déployée dans le cluster | Signature cosign en CI, politique Kyverno `verifyImages` | Sem. 5-6 | prévu |
 | T08 | T | supply chain (TB4) | Dépendance vulnérable ou malveillante | Lockfiles, Trivy SCA bloquant, SBOM Syft, Dependabot | Sem. 4-5 | prévu |
 | T09 | T | CI (TB4) | Workflow modifié par une PR externe pour exfiltrer des secrets | Pas de secret sur `pull_request` depuis un fork, `permissions:` minimales, actions épinglées par SHA | Sem. 4 | prévu |

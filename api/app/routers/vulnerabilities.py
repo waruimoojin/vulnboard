@@ -1,7 +1,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, status
-from sqlalchemy import func, select
+from sqlalchemy import case, func, select
 
 from app.audit import audit
 from app.deps import AdminUser, CurrentUser, DbSession
@@ -9,6 +9,11 @@ from app.models import Severity, Vulnerability, VulnStatus
 from app.schemas import Page, VulnerabilityOut, VulnerabilityStatusUpdate
 
 router = APIRouter(prefix="/api/v1/vulnerabilities", tags=["vulnerabilities"])
+
+# Tri métier : les plus graves d'abord, puis les plus récemment vues
+SEVERITY_RANK = case(
+    {s.value: rank for rank, s in enumerate(Severity)}, value=Vulnerability.severity, else_=99
+)
 
 
 @router.get("", response_model=Page[VulnerabilityOut])
@@ -30,7 +35,11 @@ def list_vulnerabilities(
         query = query.where(Vulnerability.tool == tool)
 
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
-    items = db.scalars(query.order_by(Vulnerability.last_seen.desc()).limit(limit).offset(offset))
+    items = db.scalars(
+        query.order_by(SEVERITY_RANK, Vulnerability.last_seen.desc(), Vulnerability.id)
+        .limit(limit)
+        .offset(offset)
+    )
     return Page[VulnerabilityOut](
         items=[VulnerabilityOut.model_validate(v) for v in items],
         total=total,

@@ -8,7 +8,7 @@ from slowapi.errors import RateLimitExceeded
 
 from app.core.config import get_settings
 from app.ratelimit import limiter
-from app.routers import auth, reports, tokens, users, vulnerabilities
+from app.routers import auth, reports, stats, tokens, users, vulnerabilities
 
 logger = logging.getLogger("vulnboard")
 
@@ -65,6 +65,7 @@ def create_app() -> FastAPI:
     app.include_router(vulnerabilities.router)
     app.include_router(tokens.router)
     app.include_router(reports.router)
+    app.include_router(stats.router)
     return app
 
 
