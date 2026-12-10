@@ -28,6 +28,11 @@ class Settings(BaseSettings):
     rate_limit_enabled: bool = True
     login_rate_limit: str = "10/minute"
 
+    # Ingestion des rapports de scan (T05, T15)
+    ingest_rate_limit: str = "30/minute"
+    max_report_bytes: int = 5 * 1024 * 1024  # 5 Mo
+    max_report_depth: int = 32  # profondeur maximale d'imbrication du JSON
+
     cors_origins: list[str] = []
 
     @property

@@ -2,6 +2,13 @@
 
 ## Phase 2 — Application (en cours)
 
+### 2026-12-10 — Réception des rapports
+
+- Tokens d'ingestion : création (valeur affichée une seule fois, empreinte SHA-256 stockée), liste, révocation, date de dernière utilisation, actions auditées.
+- `POST /api/v1/reports` : en-tête `X-API-Token`, taille max 5 Mo lue par morceaux, profondeur JSON max 32, schéma strict (outils autorisés, aucun champ supplémentaire), 30 envois/min par IP. Le rapport est mis en file (`pending`) pour le worker.
+- `GET /api/v1/reports` : file des rapports et statut de traitement.
+- 18 nouveaux tests (38 au total). Threat model : T03 ✅ en place, T15 🟡 partiel.
+
 ### 2026-12-10
 
 - API FastAPI : configuration par variables d'environnement, modèles de données (utilisateurs, tokens d'API, rapports, vulnérabilités, journal d'audit).
