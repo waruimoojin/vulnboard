@@ -1,0 +1,91 @@
+# Règles Semgrep propres à VulnBoard : elles transforment les décisions de sécurité du
+# projet (threat model, ADR) en contrôles automatiques. Une PR qui les enfreint est bloquée.
+rules:
+  - id: vulnboard-react-dangerously-set-inner-html
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      dangerouslySetInnerHTML est interdit : les données des scanners ne sont pas fiables
+      et doivent être affichées comme du texte (T06).
+    pattern: <$EL dangerouslySetInnerHTML={...} />
+    metadata:
+      category: security
+      cwe: "CWE-79"
+      security-severity: "8.0"
+      references: [docs/architecture/frontend.md]
+
+  - id: vulnboard-token-in-web-storage
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      Rien ne doit être écrit dans localStorage / sessionStorage : le token reste en mémoire
+      (ADR 0010).
+    pattern-either:
+      - pattern: localStorage.setItem(...)
+      - pattern: sessionStorage.setItem(...)
+      - pattern: document.cookie = $X
+    metadata:
+      category: security
+      cwe: "CWE-922"
+      security-severity: "7.5"
+      references: [docs/adr/0010-token-en-memoire.md]
+
+  - id: vulnboard-sql-built-from-string
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Requête SQL construite à partir d'une chaîne formatée : utilisez l'ORM ou des
+      paramètres liés (T04).
+    pattern-either:
+      - pattern: sqlalchemy.text(f"...")
+      - pattern: sqlalchemy.text("..." % $X)
+      - pattern: sqlalchemy.text("..." + $X)
+      - pattern: sqlalchemy.text("...".format(...))
+      - pattern: $SESSION.execute(f"...", ...)
+      - pattern: $SESSION.execute("..." % $X, ...)
+    metadata:
+      category: security
+      cwe: "CWE-89"
+      security-severity: "9.0"
+      references: [docs/securite/threat-model.md]
+
+  - id: vulnboard-jwt-decode-unsafe
+    languages: [python]
+    severity: ERROR
+    message: >-
+      jwt.decode doit imposer l'algorithme (algorithms=[...]) et vérifier la signature (T02).
+    pattern-either:
+      - pattern: |
+          jwt.decode(..., options={..., "verify_signature": False, ...}, ...)
+      - patterns:
+          - pattern: jwt.decode(...)
+          - pattern-not: jwt.decode(..., algorithms=$ALGS, ...)
+    metadata:
+      category: security
+      cwe: "CWE-347"
+      security-severity: "9.0"
+      references: [docs/securite/authentification.md]
+
+  - id: vulnboard-worker-reads-secret-value
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Le worker ne doit jamais lire la valeur d'un secret détecté (snippet, Match, Code) :
+      VulnBoard ne doit pas devenir un second endroit où il fuit (T20).
+    paths:
+      include: ["worker/vulnboard_worker/"]
+    pattern-either:
+      - pattern: _get(..., "snippet", ...)
+      - pattern: _get(..., "Match", ...)
+      - pattern: _get(..., "Code", ...)
+      - pattern: $X.get("snippet", ...)
+      - pattern: $X.get("Match", ...)
+      - pattern: $X.get("Code", ...)
+      - pattern: $X["snippet"]
+      - pattern: $X["Match"]
+      - pattern: $X["Code"]
+    metadata:
+      category: security
+      cwe: "CWE-532"
+      security-severity: "7.5"
+      references: [docs/architecture/worker.md]

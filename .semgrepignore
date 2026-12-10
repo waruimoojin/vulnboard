@@ -1,0 +1,15 @@
+# Exclus de l'analyse statique (Semgrep)
+node_modules/
+frontend/dist/
+site/
+.venv/
+
+# Exemples volontairement vulnérables servant à tester les règles maison
+.semgrep/examples/
+
+# Tests : ils contiennent des charges d'attaque volontaires (JWT « alg: none », clés de
+# signature factices, XSS…) pour vérifier que l'application les refuse. Ils restent
+# analysés par ruff (règles de sécurité bandit) et par Gitleaks.
+api/tests/
+worker/tests/
+frontend/src/test/
