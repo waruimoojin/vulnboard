@@ -1,0 +1,27 @@
+# Contrôles lancés à chaque commit (T11 : aucun secret ne doit quitter le poste).
+# Installation : pre-commit install   |   Mise à jour des versions : pre-commit autoupdate
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.4
+    hooks:
+      - id: ruff
+        args: [--fix]
+        files: ^(api|worker)/
+      - id: ruff-format
+        files: ^(api|worker)/
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-added-large-files
+      - id: detect-private-key
+      - id: check-yaml
+        args: [--allow-multiple-documents]
+        exclude: ^mkdocs\.yml$
+      - id: end-of-file-fixer
+      - id: trailing-whitespace

@@ -1,0 +1,37 @@
+# Secrets et environnements locaux
+.env
+*.env
+!*.env.example
+*.pem
+*.key
+kubeconfig*
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+dist/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+
+# Rapports de scan générés localement
+reports/
+
+# Documentation construite
+site/
+
+# Éditeurs
+.vscode/
+.idea/
+.obsidian/

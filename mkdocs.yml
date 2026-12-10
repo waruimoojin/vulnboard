@@ -1,0 +1,67 @@
+site_name: VulnBoard
+site_description: Plateforme de centralisation des vulnérabilités et pipeline DevSecOps de bout en bout
+site_author: Chakib Ayan
+repo_url: https://github.com/waruimoojin/vulnboard
+docs_dir: docs
+
+theme:
+  name: material
+  language: fr
+  palette:
+    - scheme: default
+      primary: deep purple
+      toggle:
+        icon: material/weather-night
+        name: Mode sombre
+    - scheme: slate
+      primary: deep purple
+      toggle:
+        icon: material/weather-sunny
+        name: Mode clair
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.highlight
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.highlight
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Accueil: index.md
+  - Démarrage:
+      - Préparer l'environnement: demarrage/environnement.md
+      - Développer en local: demarrage/developpement.md
+  - Architecture:
+      - Vue d'ensemble: architecture/vue-ensemble.md
+  - Sécurité:
+      - Threat model: securite/threat-model.md
+      - Matrice des contrôles: securite/controles.md
+      - Authentification et autorisations: securite/authentification.md
+  - API:
+      - Référence: api/reference.md
+  - Décisions (ADR):
+      - adr/index.md
+      - "0001 · Projet de zéro": adr/0001-projet-de-zero.md
+      - "0002 · Falco plutôt que Wazuh": adr/0002-falco-plutot-que-wazuh.md
+      - "0003 · k3d dans WSL2": adr/0003-k3d-dans-wsl2.md
+      - "0004 · Docker Engine dans WSL": adr/0004-docker-engine-wsl.md
+      - "0005 · Terraform pour la plateforme": adr/0005-terraform-plateforme.md
+      - "0006 · Modèle pull": adr/0006-modele-pull.md
+      - "0007 · Rôle relu en base": adr/0007-role-relu-en-base.md
+  - Exploitation:
+      - Dépannage: exploitation/depannage.md
+  - Journal des modifications: changelog.md

@@ -1,0 +1,21 @@
+# Environnement de développement local : base PostgreSQL uniquement pour l'instant.
+# L'API tourne directement dans WSL (uvicorn) pendant le développement.
+# Le port n'est exposé que sur 127.0.0.1, jamais sur toutes les interfaces.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: vulnboard
+      POSTGRES_USER: vulnboard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Définir POSTGRES_PASSWORD dans .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vulnboard -d vulnboard"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:

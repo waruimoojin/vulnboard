@@ -1,0 +1,55 @@
+# VulnBoard
+
+> Plateforme de centralisation des vulnérabilités, construite et déployée par un pipeline DevSecOps qui l'alimente avec ses propres rapports de scan.
+
+![statut](https://img.shields.io/badge/statut-en%20cours-orange) ![semaine](https://img.shields.io/badge/semaine-2%2F8-blue)
+
+VulnBoard récupère les résultats des scanners de sécurité (Gitleaks, Semgrep, Trivy, Checkov, OWASP ZAP), les déduplique et les présente dans un tableau de bord avec suivi par gravité et par statut.
+
+Le projet sert surtout de démonstration d'une chaîne DevSecOps complète : sécurité dès la conception (threat model STRIDE), contrôles bloquants dans la CI, images signées vérifiées à l'admission, cluster Kubernetes durci et détection à l'exécution.
+
+## Points clés de sécurité
+
+- **Threat model STRIDE** : 19 menaces, chacune reliée à une contre-mesure, un test et une phase du projet
+- **Pipeline bloquant** : secrets, SAST, SCA, IaC et images scannés à chaque PR ; une faille High ou Critical bloque le merge
+- **Supply chain** : SBOM, images signées avec cosign, signature vérifiée par Kyverno avant tout déploiement
+- **Zéro port entrant** : le cluster va chercher images, manifests et rapports (modèle pull)
+- **Kubernetes durci** : RBAC minimal, NetworkPolicies deny-all, Pod Security Standards `restricted`
+- **Détection à l'exécution** : Falco, alertes dans Grafana
+
+## Démarrage rapide (API)
+
+```bash
+cp .env.example .env            # puis remplacer les valeurs
+docker compose up -d postgres
+cd api
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+set -a && source ../.env && set +a
+python -m app.cli init-db
+python -m app.cli create-admin admin@vulnboard.io
+uvicorn app.main:app --reload --no-server-header
+```
+
+Documentation interactive de l'API : http://localhost:8000/docs (en dev uniquement).
+
+## Documentation
+
+La documentation complète est dans [`docs/`](docs/index.md) (site MkDocs) :
+
+```bash
+pip install -r docs/requirements.txt
+mkdocs serve    # http://localhost:8000
+```
+
+## Structure
+
+```
+api/              API FastAPI
+worker/           Traitement des rapports de scan
+frontend/         Interface React
+infra/terraform/  Couche plateforme du cluster
+k8s/              Manifests de l'application
+docs/             Documentation (MkDocs)
+.github/workflows CI/CD
+```
