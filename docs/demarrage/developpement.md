@@ -36,6 +36,9 @@ Toute la configuration passe par des variables d'environnement préfixées `VULN
 | `VULNBOARD_LOCKOUT_MINUTES` | `15` | Durée du verrouillage |
 | `VULNBOARD_RATE_LIMIT_ENABLED` | `true` | Limitation de débit sur la connexion |
 | `VULNBOARD_LOGIN_RATE_LIMIT` | `10/minute` | Requêtes de connexion autorisées par adresse IP |
+| `VULNBOARD_INGEST_RATE_LIMIT` | `30/minute` | Envois de rapports autorisés par adresse IP |
+| `VULNBOARD_MAX_REPORT_BYTES` | `5242880` | Taille maximale d'un rapport (5 Mo) |
+| `VULNBOARD_MAX_REPORT_DEPTH` | `32` | Imbrication JSON maximale d'un rapport |
 | `VULNBOARD_CORS_ORIGINS` | `[]` | Origines autorisées, au format JSON |
 
 ## Tests et qualité

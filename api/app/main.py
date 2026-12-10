@@ -8,7 +8,7 @@ from slowapi.errors import RateLimitExceeded
 
 from app.core.config import get_settings
 from app.ratelimit import limiter
-from app.routers import auth, users, vulnerabilities
+from app.routers import auth, reports, tokens, users, vulnerabilities
 
 logger = logging.getLogger("vulnboard")
 
@@ -39,8 +39,8 @@ def create_app() -> FastAPI:
         app.add_middleware(
             CORSMiddleware,
             allow_origins=settings.cors_origins,
-            allow_methods=["GET", "POST", "PATCH"],
-            allow_headers=["Authorization", "Content-Type"],
+            allow_methods=["GET", "POST", "PATCH", "DELETE"],
+            allow_headers=["Authorization", "Content-Type", "X-API-Token"],
         )
 
     @app.middleware("http")
@@ -63,6 +63,8 @@ def create_app() -> FastAPI:
     app.include_router(auth.router)
     app.include_router(users.router)
     app.include_router(vulnerabilities.router)
+    app.include_router(tokens.router)
+    app.include_router(reports.router)
     return app
 
 

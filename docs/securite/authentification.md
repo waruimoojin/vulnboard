@@ -47,12 +47,15 @@ Le rôle présent dans le JWT n'est **pas** utilisé pour autoriser une action :
 
 ## Machines : tokens d'ingestion
 
-Les scans lancés hors de la CI envoient leurs rapports avec un token d'API dédié :
+Les scans lancés hors de la CI envoient leurs rapports avec un token d'API dédié, dans l'en-tête `X-API-Token` :
 
 - format `vb_` + 43 caractères aléatoires, affiché **une seule fois** à la création ;
 - seule son empreinte SHA-256 est stockée ;
 - scope limité à `ingest` : il ne donne accès à aucune autre route ;
-- révocable à tout moment.
+- révocable à tout moment (`DELETE /api/v1/tokens/{id}`), avec date de dernière utilisation visible ;
+- **cloisonné** : un token d'ingestion n'ouvre aucune route utilisateur, et un JWT utilisateur, même admin, n'est pas accepté pour l'ingestion.
+
+Le token est vérifié **avant** la lecture du corps de la requête : un client inconnu ne peut pas faire travailler l'API sur un gros rapport.
 
 !!! note "Pourquoi SHA-256 et pas argon2 pour ces tokens ?"
     argon2 est conçu pour ralentir le cassage de mots de passe humains, peu aléatoires. Un token de 256 bits aléatoires ne peut pas être deviné : une empreinte SHA-256 suffit et permet une recherche directe en base.
@@ -67,3 +70,5 @@ Chaque action sensible est enregistrée dans la table `audit_logs` (qui, quoi, s
 | `auth.locked` | Compte verrouillé après trop d'échecs |
 | `user.create` | Création d'un utilisateur (avec son rôle) |
 | `vulnerability.status` | Changement de statut (ancien → nouveau) |
+| `token.create` | Création d'un token d'ingestion |
+| `token.revoke` | Révocation d'un token d'ingestion |

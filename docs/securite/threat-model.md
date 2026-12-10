@@ -28,7 +28,7 @@ Statut de chaque contre-mesure : `prévu` → `🟡 partiel` → `✅ en place`.
 |---|---|---|---|---|---|---|
 | T01 | S | api (TB1) | Vol ou devinette de mot de passe, bruteforce du login | Hachage argon2, rate limiting sur `/auth/login`, verrouillage temporaire | Sem. 2-3 | ✅ en place |
 | T02 | S | api (TB1) | JWT forgé ou rejoué | Clé secrète forte via Sealed Secret, expiration courte, vérification `alg` stricte | Sem. 2-3 | ✅ en place |
-| T03 | S | ingestion (TB1/TB2) | Faux rapport envoyé avec un token volé | Token d'API dédié, scope `ingest` uniquement, stocké haché, révocable | Sem. 2-3 | prévu |
+| T03 | S | ingestion (TB1/TB2) | Faux rapport envoyé avec un token volé | Token d'API dédié, scope `ingest` uniquement, stocké haché, révocable | Sem. 2-3 | ✅ en place |
 | T04 | T | api → postgres (TB3) | Injection SQL | ORM SQLAlchemy, requêtes paramétrées, règles Semgrep dédiées | Sem. 2-4 | prévu |
 | T05 | T | worker (TB2) | Rapport SARIF/JSON malformé ou piégé (fichier énorme, JSON imbriqué, zip bomb) | Validation par schéma Pydantic, taille max, profondeur max, timeout de parsing | Sem. 2-3 | 🟡 partiel |
 | T06 | T | frontend (TB1) | XSS via un champ de vulnérabilité (titre ou description issus d'un scanner) | Échappement React par défaut, pas de `dangerouslySetInnerHTML`, CSP stricte | Sem. 2-3 | prévu |
@@ -40,7 +40,7 @@ Statut de chaque contre-mesure : `prévu` → `🟡 partiel` → `✅ en place`.
 | T12 | I | api (TB1) | Fuite d'informations dans les erreurs (stack traces, versions) | Gestionnaire d'erreurs générique, en-têtes serveur masqués, scan ZAP | Sem. 2-3 / 7 | 🟡 partiel |
 | T13 | I | api (TB1) | Un `viewer` lit ou modifie ce qui est réservé à l'`admin` (IDOR, contrôle d'accès cassé) | Contrôle de rôle sur chaque route, tests pytest dédiés | Sem. 2-3 | ✅ en place |
 | T14 | I | postgres (TB3) | Accès direct à la base depuis un autre pod | NetworkPolicy deny-all + allow api/worker, comptes DB distincts | Sem. 6 | prévu |
-| T15 | D | api (TB1) | Saturation par requêtes massives ou très gros rapports | Rate limiting, taille max des requêtes, limites CPU/RAM des pods | Sem. 2-3 / 6 | prévu |
+| T15 | D | api (TB1) | Saturation par requêtes massives ou très gros rapports | Rate limiting, taille max des requêtes, limites CPU/RAM des pods | Sem. 2-3 / 6 | 🟡 partiel |
 | T16 | D | worker | Boucle de parsing bloquée sur un rapport piégé | Timeout par rapport, statut `failed`, rapport mis de côté | Sem. 2-3 | prévu |
 | T17 | E | conteneurs | Évasion ou élévation via un conteneur root ou privilégié | Images non-root/distroless, Pod Security Standards `restricted`, Kyverno, `readOnlyRootFilesystem` | Sem. 5-6 | prévu |
 | T18 | E | cluster | Compte de service avec trop de droits | RBAC au moindre privilège, `automountServiceAccountToken: false` | Sem. 6 | prévu |

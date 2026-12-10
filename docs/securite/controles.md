@@ -13,10 +13,16 @@ Cette page relie chaque menace du [threat model](threat-model.md) à son implém
 | T02 JWT forgé | Algorithme imposé côté serveur, `alg: none` refusé | `decode_access_token` | `test_token_alg_none_refuse` |
 | T02 JWT forgé | Signature vérifiée avec un secret obligatoire de 32 caractères minimum | `api/app/core/config.py` | `test_token_signe_avec_une_autre_cle_refuse` |
 | T02 JWT rejoué | Expiration courte (15 min), `exp`/`iat`/`sub` obligatoires | `create_access_token` | `test_token_expire_refuse` |
-| T03 Token d'ingestion volé | Seule l'empreinte SHA-256 est stockée, scope dédié, révocable | `api/app/models.py` (`ApiToken`) | À venir (route d'ingestion) |
+| T03 Token d'ingestion volé | Seule l'empreinte SHA-256 est stockée, valeur affichée une seule fois | `api/app/routers/tokens.py` | `test_token_affiche_une_seule_fois_et_stocke_hache` |
+| T03 Token d'ingestion volé | Révocation immédiate | `api/app/deps.py` (`get_ingest_token`) | `test_token_revoque_refuse` |
+| T03 Token d'ingestion volé | Cloisonnement humains / machines : JWT refusé à l'ingestion, token d'ingestion refusé ailleurs | `api/app/deps.py` | `test_jwt_admin_refuse_pour_l_ingestion`, `test_token_d_ingestion_refuse_sur_les_routes_utilisateur` |
 | T04 Injection SQL | ORM SQLAlchemy, aucune requête construite par concaténation | `api/app/models.py`, routers | Semgrep en CI (phase 4) |
 | T05 Entrées malformées | Validation Pydantic de toutes les entrées, pagination bornée (max 100) | `api/app/schemas.py`, routers | `test_pagination_limitee`, `test_mot_de_passe_trop_court_refuse` |
-| T10 Répudiation | Journal d'audit des actions sensibles (connexion, verrouillage, création d'utilisateur, changement de statut) | `api/app/audit.py` | `test_admin_change_un_statut_et_c_est_audite` |
+| T05 Rapport piégé | Profondeur JSON limitée à 32, calcul sans récursion, `RecursionError` interceptée | `api/app/body.py` | `test_json_trop_imbrique`, `test_json_extremement_imbrique_ne_fait_pas_planter_l_api` |
+| T05 Rapport piégé | Schéma strict : liste fermée d'outils, aucun champ supplémentaire, `source` filtrée | `api/app/schemas.py` (`ReportIn`) | `test_outil_inconnu_refuse`, `test_champ_inattendu_refuse`, `test_source_avec_caracteres_interdits` |
+| T15 Saturation | Taille max 5 Mo, lue par morceaux et coupée dès le dépassement (même si `Content-Length` ment) | `api/app/body.py` | `test_rapport_trop_volumineux` |
+| T15 Saturation | Token vérifié avant la lecture du corps, 30 envois/min par IP | `api/app/routers/reports.py` | `test_token_verifie_avant_de_lire_le_corps` |
+| T10 Répudiation | Journal d'audit des actions sensibles (connexion, verrouillage, création d'utilisateur, changement de statut, création et révocation de token) | `api/app/audit.py` | `test_admin_change_un_statut_et_c_est_audite`, `test_creation_et_revocation_auditees` |
 | T11 Secret commité | Gitleaks et détection de clés privées avant chaque commit, `.env` ignoré par Git | `.pre-commit-config.yaml`, `.gitignore` | Hook pre-commit |
 | T12 Fuite d'information | Erreurs 500 génériques (détail dans les logs uniquement), `/docs` désactivé hors dev, en-tête `Server` masqué | `api/app/main.py` | `test_vulnerabilite_inexistante_404_sans_detail` |
 | T12 Fuite d'information | Le hash du mot de passe n'apparaît jamais dans les réponses | `api/app/schemas.py` (`UserOut`) | `test_me_avec_token` |
