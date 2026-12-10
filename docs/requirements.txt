@@ -1,2 +1,2 @@
 mkdocs>=1.6,<2.0   # MkDocs 2.0 casse les plugins et thèmes existants
-mkdocs-material>=9.5,<10
+mkdocs-material>=9.8.2,<10
