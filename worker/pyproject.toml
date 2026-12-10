@@ -1,0 +1,40 @@
+[project]
+name = "vulnboard-worker"
+version = "0.1.0"
+description = "Worker de VulnBoard : transforme les rapports de scan en vulnérabilités"
+requires-python = ">=3.12"
+# Le worker réutilise les modèles de l'API (une seule définition du schéma, ADR 0008).
+# Installation : pip install -e ../api -e ".[dev]"
+dependencies = [
+    "vulnboard-api",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.8",
+]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["vulnboard_worker*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "S", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "vulnboard_worker", "tests"]

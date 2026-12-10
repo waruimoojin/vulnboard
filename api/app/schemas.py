@@ -76,7 +76,8 @@ class ReportIn(BaseModel):
 
     tool: Tool
     source: str = Field(default="manual", min_length=1, max_length=200, pattern=r"^[\w .:/#@-]+$")
-    report: dict
+    # Objet ou liste selon l'outil (hadolint et checkov produisent des listes)
+    report: dict | list
 
 
 class ReportOut(BaseModel):

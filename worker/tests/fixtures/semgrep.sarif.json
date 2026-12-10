@@ -1,0 +1,28 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [{
+    "tool": {"driver": {"name": "Semgrep OSS", "rules": [
+      {"id": "python.lang.security.audit.formatted-sql-query.formatted-sql-query",
+       "name": "python.lang.security.audit.formatted-sql-query.formatted-sql-query",
+       "shortDescription": {"text": "Requête SQL construite par formatage de chaîne"},
+       "fullDescription": {"text": "Une requête SQL construite avec des données non fiables permet une injection SQL. Utilisez des requêtes paramétrées."},
+       "properties": {"security-severity": "7.5", "tags": ["CWE-89"]}},
+      {"id": "python.flask.security.audit.debug-enabled.debug-enabled",
+       "shortDescription": {"text": "Mode debug activé"},
+       "properties": {}}
+    ]}},
+    "results": [
+      {"ruleId": "python.lang.security.audit.formatted-sql-query.formatted-sql-query",
+       "level": "error",
+       "message": {"text": "Requête SQL formatée détectée"},
+       "locations": [{"physicalLocation": {"artifactLocation": {"uri": "api/app/legacy.py"},
+                      "region": {"startLine": 42, "snippet": {"text": "cursor.execute(f\"SELECT * FROM users WHERE id={uid}\")"}}}}]},
+      {"ruleId": "python.flask.security.audit.debug-enabled.debug-enabled",
+       "level": "warning",
+       "message": {"text": "debug=True en production"},
+       "locations": [{"physicalLocation": {"artifactLocation": {"uri": "api/app/debug.py"},
+                      "region": {"startLine": 7}}}]}
+    ]
+  }]
+}

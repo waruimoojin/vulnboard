@@ -1,0 +1,5 @@
+[
+  {"line": 1, "code": "DL3007", "message": "Using latest is prone to errors if the image will ever update. Pin the version explicitly to a release tag", "column": 1, "file": "api/Dockerfile", "level": "warning"},
+  {"line": 5, "code": "DL3013", "message": "Pin versions in pip.", "column": 1, "file": "api/Dockerfile", "level": "warning"},
+  {"line": 9, "code": "DL3002", "message": "Last USER should not be root", "column": 1, "file": "api/Dockerfile", "level": "warning"}
+]

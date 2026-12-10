@@ -22,6 +22,20 @@ uvicorn app.main:app --reload --no-server-header
 !!! info "Générer des secrets"
     `openssl rand -base64 48` produit une valeur adaptée pour `VULNBOARD_JWT_SECRET` et `POSTGRES_PASSWORD`. L'API refuse de démarrer si `VULNBOARD_JWT_SECRET` est absent ou fait moins de 32 caractères.
 
+## Lancer le worker
+
+Dans un second terminal :
+
+```bash
+cd worker
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ../api -e ".[dev]"
+export VULNBOARD_DATABASE_URL="$(grep ^VULNBOARD_DATABASE_URL ../.env | cut -d= -f2-)"
+python -m vulnboard_worker
+```
+
+Le worker ne reçoit volontairement que l'URL de la base. Détails : [Le worker](../architecture/worker.md).
+
 ## Configuration
 
 Toute la configuration passe par des variables d'environnement préfixées `VULNBOARD_`.
@@ -43,8 +57,9 @@ Toute la configuration passe par des variables d'environnement préfixées `VULN
 
 ## Tests et qualité
 
+Dans `api/` comme dans `worker/` (chacun avec son venv) :
+
 ```bash
-cd api
 pytest            # tests unitaires et de sécurité
 ruff check .      # lint, y compris les règles de sécurité (bandit)
 ruff format .     # formatage

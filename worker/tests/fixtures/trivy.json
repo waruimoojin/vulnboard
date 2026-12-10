@@ -1,0 +1,30 @@
+{
+  "SchemaVersion": 2,
+  "ArtifactName": "ghcr.io/waruimoojin/vulnboard-api:1.0.0",
+  "ArtifactType": "container_image",
+  "Results": [
+    {"Target": "ghcr.io/waruimoojin/vulnboard-api:1.0.0 (debian 12.8)", "Class": "os-pkgs", "Type": "debian",
+     "Vulnerabilities": [
+       {"VulnerabilityID": "CVE-2024-45491", "PkgName": "libexpat1", "InstalledVersion": "2.5.0-1",
+        "FixedVersion": "2.5.0-1+deb12u1", "Severity": "CRITICAL",
+        "Title": "libexpat: Integer Overflow or Wraparound"},
+       {"VulnerabilityID": "CVE-2023-50495", "PkgName": "ncurses-base", "InstalledVersion": "6.4-4",
+        "Severity": "LOW", "Title": "ncurses: segmentation fault via _nc_wrap_entry()"}
+     ]},
+    {"Target": "Dockerfile", "Class": "config", "Type": "dockerfile",
+     "Misconfigurations": [
+       {"Type": "Dockerfile Security Check", "ID": "DS002", "AVDID": "AVD-DS-0002",
+        "Title": "Image user should not be 'root'", "Severity": "HIGH",
+        "Resolution": "Add 'USER <non root user name>' line to the Dockerfile",
+        "CauseMetadata": {"StartLine": 1, "EndLine": 1}}
+     ]},
+    {"Target": "app/config.py", "Class": "secret",
+     "Secrets": [
+       {"RuleID": "github-pat", "Category": "GitHub", "Severity": "CRITICAL",
+        "Title": "GitHub Personal Access Token", "StartLine": 12, "EndLine": 12,
+        "Match": "GITHUB_TOKEN = \"FAKE-SECRET-MARKER-THREE\"",
+        "Code": {"Lines": [{"Number": 12, "Content": "GITHUB_TOKEN = \"FAKE-SECRET-MARKER-THREE\""}]}}
+     ]},
+    {"Target": "Python", "Class": "lang-pkgs", "Type": "python-pkg"}
+  ]
+}

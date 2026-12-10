@@ -82,7 +82,7 @@ class Report(Base):
     status: Mapped[ReportStatus] = mapped_column(
         Enum(ReportStatus, native_enum=False), default=ReportStatus.pending, index=True
     )
-    raw: Mapped[dict] = mapped_column(JSON)
+    raw: Mapped[dict | list] = mapped_column(JSON)
     error: Mapped[str | None] = mapped_column(Text)
     received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

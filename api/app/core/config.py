@@ -11,11 +11,20 @@ from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-class Settings(BaseSettings):
+class DatabaseSettings(BaseSettings):
+    """Accès à la base uniquement.
+
+    Séparé du reste pour que le worker puisse se connecter à la base sans jamais
+    recevoir le secret JWT de l'API (moindre privilège, ADR 0008).
+    """
+
     model_config = SettingsConfigDict(env_prefix="VULNBOARD_", env_file=".env", extra="ignore")
 
-    env: Literal["dev", "test", "staging", "prod"] = "dev"
     database_url: str = "postgresql+psycopg://vulnboard:vulnboard@localhost:5432/vulnboard"
+
+
+class Settings(DatabaseSettings):
+    env: Literal["dev", "test", "staging", "prod"] = "dev"
 
     # Secret de signature des JWT : obligatoire, 32 caractères minimum.
     jwt_secret: SecretStr = Field(min_length=32)
@@ -44,3 +53,8 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+@lru_cache
+def get_database_settings() -> DatabaseSettings:
+    return DatabaseSettings()
