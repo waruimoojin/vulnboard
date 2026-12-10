@@ -1,6 +1,7 @@
 site_name: VulnBoard
 site_description: Plateforme de centralisation des vulnérabilités et pipeline DevSecOps de bout en bout
 site_author: Chakib Ayan
+site_url: https://waruimoojin.github.io/vulnboard/
 repo_url: https://github.com/waruimoojin/vulnboard
 docs_dir: docs
 
@@ -53,6 +54,7 @@ nav:
       - Threat model: securite/threat-model.md
       - Matrice des contrôles: securite/controles.md
       - Authentification et autorisations: securite/authentification.md
+      - Pipeline CI sécurisé: securite/ci.md
   - API:
       - Référence: api/reference.md
   - Décisions (ADR):
@@ -67,6 +69,7 @@ nav:
       - "0008 · Worker sans secret JWT": adr/0008-worker-modeles-partages.md
       - "0009 · Rapport = scan complet": adr/0009-rapport-scan-complet.md
       - "0010 · Token en mémoire": adr/0010-token-en-memoire.md
+      - "0011 · Gate de sécurité": adr/0011-gate-de-securite.md
   - Exploitation:
       - Dépannage: exploitation/depannage.md
   - Journal des modifications: changelog.md

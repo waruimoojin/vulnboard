@@ -14,3 +14,4 @@ Chaque choix structurant du projet est consigné dans un *Architecture Decision 
 | [0008](0008-worker-modeles-partages.md) | Le worker partage les modèles de l'API, pas ses secrets | Acceptée | 2026-12-10 |
 | [0009](0009-rapport-scan-complet.md) | Un rapport est le scan complet de son outil | Acceptée | 2026-12-10 |
 | [0010](0010-token-en-memoire.md) | Le token du frontend reste en mémoire | Acceptée | 2026-12-10 |
+| [0011](0011-gate-de-securite.md) | Un gate de sécurité unique, qui échoue fermé | Acceptée | 2026-12-10 |

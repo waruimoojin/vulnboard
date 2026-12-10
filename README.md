@@ -2,7 +2,7 @@
 
 > Plateforme de centralisation des vulnérabilités, construite et déployée par un pipeline DevSecOps qui l'alimente avec ses propres rapports de scan.
 
-![statut](https://img.shields.io/badge/statut-en%20cours-orange) ![semaine](https://img.shields.io/badge/semaine-4%2F8-blue)
+[![CI](https://github.com/waruimoojin/vulnboard/actions/workflows/ci.yml/badge.svg)](https://github.com/waruimoojin/vulnboard/actions/workflows/ci.yml) ![statut](https://img.shields.io/badge/statut-en%20cours-orange) ![semaine](https://img.shields.io/badge/semaine-4%2F8-blue)
 
 VulnBoard récupère les résultats des scanners de sécurité (Gitleaks, Semgrep, Trivy, Checkov, OWASP ZAP), les déduplique et les présente dans un tableau de bord avec suivi par gravité et par statut.
 
@@ -13,7 +13,8 @@ Le projet sert surtout de démonstration d'une chaîne DevSecOps complète : sé
 ## Points clés de sécurité
 
 - **Threat model STRIDE** : 20 menaces, chacune reliée à une contre-mesure, un test et une phase du projet
-- **Pipeline bloquant** : secrets, SAST, SCA, IaC et images scannés à chaque PR ; une faille High ou Critical bloque le merge
+- **Pipeline bloquant** : Gitleaks, Semgrep (dont 5 règles maison testées), Trivy, pip-audit, npm audit et Checkov à chaque PR ; une faille High ou Critical bloque la fusion, et un scanner en panne aussi (fail closed)
+- **CI durcie** : permissions minimales, actions épinglées par SHA, binaires vérifiés par SHA-256, aucun secret exposé aux PR externes
 - **Supply chain** : SBOM, images signées avec cosign, signature vérifiée par Kyverno avant tout déploiement
 - **Zéro port entrant** : le cluster va chercher images, manifests et rapports (modèle pull)
 - **Kubernetes durci** : RBAC minimal, NetworkPolicies deny-all, Pod Security Standards `restricted`
@@ -55,7 +56,7 @@ cd frontend && npm ci && npm run dev   # http://127.0.0.1:5173
 
 ## Documentation
 
-La documentation complète est dans [`docs/`](docs/index.md) (site MkDocs) :
+La documentation complète est publiée sur **[waruimoojin.github.io/vulnboard](https://waruimoojin.github.io/vulnboard/)** (sources dans [`docs/`](docs/index.md)). Pour la consulter en local :
 
 ```bash
 pip install -r docs/requirements.txt

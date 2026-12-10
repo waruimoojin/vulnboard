@@ -30,14 +30,14 @@ Statut de chaque contre-mesure : `prévu` → `🟡 partiel` → `✅ en place`.
 | T01 | S | api (TB1) | Vol ou devinette de mot de passe, bruteforce du login | Hachage argon2, rate limiting sur `/auth/login`, verrouillage temporaire | Sem. 2-3 | ✅ en place |
 | T02 | S | api (TB1) | JWT forgé ou rejoué | Clé secrète forte via Sealed Secret, expiration courte, vérification `alg` stricte | Sem. 2-3 | ✅ en place |
 | T03 | S | ingestion (TB1/TB2) | Faux rapport envoyé avec un token volé | Token d'API dédié, scope `ingest` uniquement, stocké haché, révocable | Sem. 2-3 | ✅ en place |
-| T04 | T | api → postgres (TB3) | Injection SQL | ORM SQLAlchemy, requêtes paramétrées, règles Semgrep dédiées | Sem. 2-4 | prévu |
+| T04 | T | api → postgres (TB3) | Injection SQL | ORM SQLAlchemy, requêtes paramétrées, règles Semgrep dédiées | Sem. 2-4 | ✅ en place |
 | T05 | T | worker (TB2) | Rapport SARIF/JSON malformé ou piégé (fichier énorme, JSON imbriqué, zip bomb) | Validation par schéma Pydantic, taille max, profondeur max, timeout de parsing | Sem. 2-3 | ✅ en place |
 | T06 | T | frontend (TB1) | XSS via un champ de vulnérabilité (titre ou description issus d'un scanner) | Échappement React par défaut, pas de `dangerouslySetInnerHTML`, CSP stricte | Sem. 2-3 | ✅ en place |
 | T07 | T | supply chain (TB2) | Image modifiée ou non issue de la CI déployée dans le cluster | Signature cosign en CI, politique Kyverno `verifyImages` | Sem. 5-6 | prévu |
-| T08 | T | supply chain (TB4) | Dépendance vulnérable ou malveillante | Lockfiles, Trivy SCA bloquant, SBOM Syft, Dependabot | Sem. 4-5 | prévu |
-| T09 | T | CI (TB4) | Workflow modifié par une PR externe pour exfiltrer des secrets | Pas de secret sur `pull_request` depuis un fork, `permissions:` minimales, actions épinglées par SHA | Sem. 4 | prévu |
+| T08 | T | supply chain (TB4) | Dépendance vulnérable ou malveillante | Lockfiles, Trivy SCA bloquant, SBOM Syft, Dependabot | Sem. 4-5 | 🟡 partiel |
+| T09 | T | CI (TB4) | Workflow modifié par une PR externe pour exfiltrer des secrets | Pas de secret sur `pull_request` depuis un fork, `permissions:` minimales, actions épinglées par SHA | Sem. 4 | ✅ en place |
 | T10 | R | api | Action admin (suppression, changement de statut) non traçable | Journal d'audit (qui, quoi, quand) envoyé dans Loki | Sem. 7 | 🟡 partiel |
-| T11 | I | dépôt Git (TB4) | Secret commité (token, mot de passe DB) | Gitleaks en pre-commit et en CI, Sealed Secrets | Sem. 1-4 | 🟡 partiel |
+| T11 | I | dépôt Git (TB4) | Secret commité (token, mot de passe DB) | Gitleaks en pre-commit et en CI, Sealed Secrets | Sem. 1-4 | ✅ en place |
 | T12 | I | api (TB1) | Fuite d'informations dans les erreurs (stack traces, versions) | Gestionnaire d'erreurs générique, en-têtes serveur masqués, scan ZAP | Sem. 2-3 / 7 | 🟡 partiel |
 | T13 | I | api (TB1) | Un `viewer` lit ou modifie ce qui est réservé à l'`admin` (IDOR, contrôle d'accès cassé) | Contrôle de rôle sur chaque route, tests pytest dédiés | Sem. 2-3 | ✅ en place |
 | T14 | I | postgres (TB3) | Accès direct à la base depuis un autre pod | NetworkPolicy deny-all + allow api/worker, comptes DB distincts | Sem. 6 | prévu |

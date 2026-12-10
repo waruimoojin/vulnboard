@@ -1,0 +1,281 @@
+# Pipeline principal : tests + contrôles de sécurité à chaque pull request et sur main.
+#
+# Règles de durcissement (menace T09) :
+# - déclencheur `pull_request` uniquement (jamais `pull_request_target`) : le code d'une PR
+#   externe tourne sans aucun secret et avec un token en lecture seule ;
+# - permissions minimales, accordées job par job ;
+# - toutes les actions épinglées par empreinte de commit (un tag peut être déplacé) ;
+# - binaires téléchargés vérifiés par SHA-256, outils Python épinglés en version ;
+# - `persist-credentials: false` : le token GitHub n'est pas laissé dans .git/config.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "22"
+  GITLEAKS_VERSION: "8.30.1"
+  GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+  TRIVY_VERSION: "0.77.0"
+  TRIVY_SHA256: "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6"
+  SEMGREP_VERSION: "1.189.0"
+  CHECKOV_VERSION: "3.4.14"
+  PIP_AUDIT_VERSION: "2.10.1"
+
+jobs:
+  # ---------------------------------------------------------------- tests et qualité
+  api:
+    name: API · tests et lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Installer
+        run: pip install -e "api[dev]"
+      - name: Lint (règles de sécurité incluses)
+        working-directory: api
+        run: ruff check . && ruff format --check .
+      - name: Tests
+        working-directory: api
+        run: pytest
+
+  worker:
+    name: Worker · tests et lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Installer
+        run: pip install -e api -e "worker[dev]"
+      - name: Lint
+        working-directory: worker
+        run: ruff check . && ruff format --check .
+      - name: Tests
+        working-directory: worker
+        run: pytest
+
+  frontend:
+    name: Frontend · tests, audit et build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Installer (versions exactes du package-lock)
+        run: npm ci --ignore-scripts
+      - name: Audit des dépendances (bloque à partir de high)
+        run: npm audit --audit-level=high
+      - name: Tests
+        run: npm test
+      - name: Types et build
+        run: npm run build
+
+  docs:
+    name: Documentation · build strict
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install -r docs/requirements.txt
+      - run: mkdocs build --strict
+
+  # ---------------------------------------------------------------- sécurité
+  secrets:
+    name: Sécurité · secrets (Gitleaks)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write # envoi du rapport SARIF dans l'onglet Security
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # tout l'historique : un secret supprimé reste dans les anciens commits
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Installer Gitleaks (empreinte vérifiée)
+        run: |
+          curl -sSfL -o gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum --check
+          tar -xzf gitleaks.tar.gz gitleaks && rm gitleaks.tar.gz
+      - name: Scanner
+        run: |
+          mkdir -p reports
+          ./gitleaks detect --source . --redact --no-banner --exit-code 0 \
+            --report-format sarif --report-path reports/gitleaks.sarif
+      - name: Publier dans l'onglet Security
+        if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: reports/
+          category: ${{ github.job }}
+      - name: Conserver le rapport (récupéré par le worker)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: report-${{ github.job }}
+          path: reports/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Gate (bloque à partir de high)
+        run: |
+          pip install -q -e api -e worker
+          python -m vulnboard_worker.gate gitleaks:reports/gitleaks.sarif
+
+  sast:
+    name: Sécurité · analyse statique (Semgrep)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Installer Semgrep
+        run: pip install "semgrep==${SEMGREP_VERSION}"
+      - name: Tester les règles maison
+        run: python .semgrep/test_rules.py
+      - name: Scanner (règles communautaires + règles maison)
+        run: |
+          mkdir -p reports
+          semgrep scan --metrics=off \
+            --config p/python --config p/typescript --config p/react \
+            --config p/owasp-top-ten --config .semgrep/vulnboard.yml \
+            --sarif --output reports/semgrep.sarif
+      - name: Publier dans l'onglet Security
+        if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: reports/
+          category: ${{ github.job }}
+      - name: Conserver le rapport (récupéré par le worker)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: report-${{ github.job }}
+          path: reports/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Gate (bloque à partir de high)
+        run: |
+          pip install -q -e api -e worker
+          python -m vulnboard_worker.gate semgrep:reports/semgrep.sarif
+
+  sca:
+    name: Sécurité · dépendances et configuration (Trivy, pip-audit)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Installer Trivy (empreinte vérifiée)
+        run: |
+          curl -sSfL -o trivy.tar.gz \
+            "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          echo "${TRIVY_SHA256}  trivy.tar.gz" | sha256sum --check
+          tar -xzf trivy.tar.gz trivy && rm trivy.tar.gz
+      - name: Scanner le repo (dépendances npm, secrets, configuration)
+        run: |
+          mkdir -p reports
+          ./trivy fs --scanners vuln,secret,misconfig --format json \
+            --output reports/trivy.json --skip-dirs worker/tests/fixtures .
+      - name: Auditer les dépendances Python (bloque sur toute vulnérabilité connue)
+        run: |
+          python -m venv /tmp/audit && . /tmp/audit/bin/activate
+          pip install -q -e api -e worker "pip-audit==${PIP_AUDIT_VERSION}"
+          pip-audit --skip-editable --strict
+      - name: Conserver le rapport (récupéré par le worker)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: report-${{ github.job }}
+          path: reports/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Gate (bloque à partir de high)
+        run: |
+          pip install -q -e api -e worker
+          python -m vulnboard_worker.gate trivy:reports/trivy.json
+
+  workflows:
+    name: Sécurité · workflows GitHub Actions (Checkov)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Installer Checkov
+        run: pip install "checkov==${CHECKOV_VERSION}"
+      - name: Scanner (bloque sur tout contrôle en échec)
+        run: |
+          mkdir -p reports
+          checkov --directory . --framework github_actions --compact --quiet \
+            --output cli --output json --output-file-path console,reports/checkov.json
+      - name: Conserver le rapport (récupéré par le worker)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: report-${{ github.job }}
+          path: reports/
+          retention-days: 30
+          if-no-files-found: error

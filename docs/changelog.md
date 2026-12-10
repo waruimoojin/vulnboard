@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## Phase 4 — CI sécurisée
+
+### 2026-12-10
+
+- Workflow `CI` : tests et lint (API, worker, frontend, docs) et 4 jobs de sécurité (Gitleaks, Semgrep, Trivy + pip-audit, Checkov sur les workflows).
+- Gate unique `vulnboard_worker.gate` : bloque à partir de `high`, mêmes parseurs que VulnBoard, échoue fermé, sans injection possible dans le runner (ADR 0011).
+- 5 règles Semgrep maison qui codifient les décisions de sécurité, testées sur des exemples annotés.
+- Durcissement : `permissions: {}`, actions épinglées par SHA, binaires vérifiés par SHA-256, `persist-credentials: false`, `npm ci --ignore-scripts`.
+- Rapports publiés dans l'onglet Security (SARIF) et en artifacts `report-*`.
+- Dependabot (actions, pip, npm), documentation publiée sur GitHub Pages.
+- Threat model : T04, T09, T11 ✅ en place ; T08 🟡 partiel.
+
 ## Phase 2 — Application
 
 ### 2026-12-10 — Le frontend

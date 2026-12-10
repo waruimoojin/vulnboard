@@ -42,6 +42,21 @@ Cette page relie chaque menace du [threat model](threat-model.md) à son implém
 | Vol de session | Déconnexion à l'expiration du JWT et au premier `401` | `frontend/src/auth.tsx` | `revient à l'écran de connexion sur un 401` |
 | T08 Supply chain | Deux dépendances d'exécution seulement, `npm audit` sans vulnérabilité, `package-lock.json` versionné | `frontend/package.json` | `npm audit` (bloquant en CI en phase 4) |
 
+## Contrôles de la CI
+
+| Menace | Contrôle | Implémentation | Vérification |
+|---|---|---|---|
+| T04 Injection SQL | Règle Semgrep maison `vulnboard-sql-built-from-string` + `p/owasp-top-ten`, bloquantes | `.semgrep/vulnboard.yml`, job `sast` | `.semgrep/test_rules.py` |
+| T06 XSS | Règle maison `vulnboard-react-dangerously-set-inner-html` + `p/react` | idem | idem |
+| T02 JWT | Règle maison `vulnboard-jwt-decode-unsafe` | idem | idem |
+| T20 Secret recopié | Règle maison `vulnboard-worker-reads-secret-value` | idem | idem |
+| Vol de session | Règle maison `vulnboard-token-in-web-storage` | idem | idem |
+| T08 Dépendance vulnérable | Trivy (npm), pip-audit (Python), `npm audit`, Dependabot hebdomadaire | jobs `sca` et `frontend`, `.github/dependabot.yml` | Gate CI |
+| T09 CI compromise | `pull_request` seulement, `permissions: {}` + minimum par job, actions épinglées par SHA, binaires vérifiés par SHA-256, `persist-credentials: false`, `--ignore-scripts` | `.github/workflows/` | Checkov (260 contrôles), actionlint |
+| T11 Secret commité | Gitleaks sur tout l'historique en CI, en plus du pre-commit ; push protection GitHub | job `secrets` | Gate CI |
+| Scanner défaillant | Gate « fail closed » : rapport absent ou illisible = échec | `worker/vulnboard_worker/gate.py` | `test_fail_closed_*` |
+| Injection dans le runner | Données des rapports échappées avant les commandes `::error::` | `worker/vulnboard_worker/gate.py` | `test_injection_de_commande_github_neutralisee` |
+
 ## Contrôles prévus
 
-Les menaces T07 à T09 (supply chain, CI), T14 à T19 (réseau, conteneurs, cluster, exécution) sont traitées dans les phases 4 à 7. Cette page est mise à jour à chaque contrôle ajouté.
+La menace T07 (signature des images) et T14 à T19 (réseau, conteneurs, cluster, exécution) sont traitées dans les phases 4 à 7. Cette page est mise à jour à chaque contrôle ajouté.
