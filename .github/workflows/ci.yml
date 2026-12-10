@@ -234,10 +234,18 @@ jobs:
           ./trivy fs --scanners vuln,secret,misconfig --format json \
             --output reports/trivy.json --skip-dirs worker/tests/fixtures .
       - name: Auditer les dépendances Python (bloque sur toute vulnérabilité connue)
+        # On audite la liste exacte des dépendances installées, sans nos propres paquets
+        # (absents de PyPI) ; pip-audit vit dans un venv séparé pour ne pas auditer
+        # ses propres dépendances à la place de celles du projet.
         run: |
-          python -m venv /tmp/audit && . /tmp/audit/bin/activate
-          pip install -q -e api -e worker "pip-audit==${PIP_AUDIT_VERSION}"
-          pip-audit --skip-editable --strict
+          python -m venv /tmp/app && /tmp/app/bin/pip install -q --upgrade pip
+          /tmp/app/bin/pip install -q -e api -e worker
+          /tmp/app/bin/pip freeze --exclude vulnboard-api --exclude vulnboard-worker \
+            > /tmp/requirements-audit.txt
+          python -m venv /tmp/tools
+          /tmp/tools/bin/pip install -q "pip-audit==${PIP_AUDIT_VERSION}"
+          /tmp/tools/bin/pip-audit --strict --no-deps --disable-pip \
+            --requirement /tmp/requirements-audit.txt
       - name: Conserver le rapport (récupéré par le worker)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

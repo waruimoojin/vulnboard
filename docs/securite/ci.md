@@ -75,7 +75,9 @@ Les workflows sont aussi vérifiés localement avec `actionlint`.
 
 ## Dépendances à jour
 
-Dependabot (`.github/dependabot.yml`) ouvre chaque semaine une PR groupée par écosystème : actions GitHub, Python (API et worker), npm (frontend), et chaque mois pour les outils de la documentation. Chaque PR Dependabot passe par toute la CI avant de pouvoir être fusionnée, y compris quand elle met à jour les empreintes des actions.
+Dependabot (`.github/dependabot.yml`) ouvre chaque semaine une PR groupée par écosystème : actions GitHub, Python (API et worker), npm (frontend), et chaque mois pour les outils de la documentation.
+
+Un délai (`cooldown`) de **7 jours** s'applique avant qu'une nouvelle version soit proposée : les paquets piégés après le vol du compte d'un mainteneur sont généralement repérés et retirés dans ce délai. Ce point a été signalé par Semgrep (`dependabot-missing-cooldown`) dès le premier passage de la CI. Chaque PR Dependabot passe par toute la CI avant de pouvoir être fusionnée, y compris quand elle met à jour les empreintes des actions.
 
 Côté GitHub : la détection de secrets, la *push protection* et les alertes Dependabot sont activées sur le repo.
 

@@ -1,11 +1,17 @@
 # Mises à jour automatiques des dépendances : chaque PR Dependabot passe par toute la CI
 # (tests + contrôles de sécurité) avant de pouvoir être fusionnée.
+#
+# cooldown : une nouvelle version n'est proposée qu'après 7 jours. Les paquets compromis
+# (vol du compte d'un mainteneur) sont en général détectés et retirés dans ce délai.
+# Les mises à jour de sécurité Dependabot, elles, ne sont pas retardées.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ["*"]
@@ -14,6 +20,8 @@ updates:
     directories: ["/api", "/worker"]
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       python:
         patterns: ["*"]
@@ -22,6 +30,8 @@ updates:
     directory: /frontend
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       npm:
         patterns: ["*"]
@@ -30,3 +40,5 @@ updates:
     directory: /docs
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
