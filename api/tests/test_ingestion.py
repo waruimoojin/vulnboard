@@ -26,7 +26,7 @@ def send(client, token: str | None, body, **kwargs):
     headers = {"Content-Type": "application/json"}
     if token:
         headers["X-API-Token"] = token
-    content = body if isinstance(body, (bytes, str)) else json.dumps(body)
+    content = body if isinstance(body, bytes | str) else json.dumps(body)
     return client.post("/api/v1/reports", content=content, headers=headers, **kwargs)
 
 

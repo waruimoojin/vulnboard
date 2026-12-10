@@ -22,6 +22,12 @@ Cette page relie chaque menace du [threat model](threat-model.md) à son implém
 | T05 Rapport piégé | Schéma strict : liste fermée d'outils, aucun champ supplémentaire, `source` filtrée | `api/app/schemas.py` (`ReportIn`) | `test_outil_inconnu_refuse`, `test_champ_inattendu_refuse`, `test_source_avec_caracteres_interdits` |
 | T15 Saturation | Taille max 5 Mo, lue par morceaux et coupée dès le dépassement (même si `Content-Length` ment) | `api/app/body.py` | `test_rapport_trop_volumineux` |
 | T15 Saturation | Token vérifié avant la lecture du corps, 30 envois/min par IP | `api/app/routers/reports.py` | `test_token_verifie_avant_de_lire_le_corps` |
+| T05 Rapport piégé | Parsing défensif : formats vérifiés, types inattendus ignorés, champs texte tronqués | `worker/vulnboard_worker/parsers.py` | `test_format_inattendu_refuse`, `test_types_inattendus_ignores_sans_plantage`, `test_champs_geants_tronques` |
+| T05 Rapport piégé | Plus de 10 000 résultats → rapport rejeté, rien n'est écrit | `worker/vulnboard_worker/processor.py` | `test_trop_de_resultats_failed` |
+| T16 Worker bloqué | Parsing interrompu au-delà de 30 s, rapport `failed`, les suivants continuent | `worker/vulnboard_worker/processor.py` | `test_parsing_trop_long_interrompu`, `test_rapport_malforme_failed_sans_bloquer_les_suivants` |
+| T12 Fuite d'information | Erreur inattendue du worker : message générique en base, détail dans les logs | `worker/vulnboard_worker/processor.py` | `test_erreur_inattendue_message_generique` |
+| T20 Secret recopié | Aucun `snippet` / `Match` / `Code` lu, message Gitleaks ignoré | `worker/vulnboard_worker/parsers.py` | `test_aucun_secret_stocke`, `test_semgrep_ne_recopie_pas_le_code_source` |
+| Moindre privilège | Le worker démarre sans le secret JWT de l'API | `api/app/core/config.py` (`DatabaseSettings`) | Tests du worker lancés sans `VULNBOARD_JWT_SECRET` |
 | T10 Répudiation | Journal d'audit des actions sensibles (connexion, verrouillage, création d'utilisateur, changement de statut, création et révocation de token) | `api/app/audit.py` | `test_admin_change_un_statut_et_c_est_audite`, `test_creation_et_revocation_auditees` |
 | T11 Secret commité | Gitleaks et détection de clés privées avant chaque commit, `.env` ignoré par Git | `.pre-commit-config.yaml`, `.gitignore` | Hook pre-commit |
 | T12 Fuite d'information | Erreurs 500 génériques (détail dans les logs uniquement), `/docs` désactivé hors dev, en-tête `Server` masqué | `api/app/main.py` | `test_vulnerabilite_inexistante_404_sans_detail` |

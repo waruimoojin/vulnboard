@@ -2,6 +2,17 @@
 
 ## Phase 2 — Application (en cours)
 
+### 2026-12-10 — Le worker
+
+- Parseurs pour Semgrep et Gitleaks (SARIF), Trivy (vulnérabilités, configurations, secrets), Checkov, Hadolint et OWASP ZAP.
+- Déduplication par empreinte (outil + règle + emplacement), cycle de vie automatique : corrigé quand la faille disparaît, rouvert en cas de régression ; statuts humains préservés.
+- Limites : 30 s de parsing, 10 000 résultats, champs tronqués ; un rapport invalide passe à `failed` sans bloquer les autres.
+- Aucune valeur de secret recopiée depuis les rapports (nouvelle menace T20).
+- Verrouillage `FOR UPDATE SKIP LOCKED` : plusieurs workers possibles.
+- Configuration de l'API découpée : le worker n'a plus besoin du secret JWT (ADR 0008).
+- `POST /reports` accepte aussi une liste JSON (formats Hadolint et Checkov).
+- 28 tests pour le worker (66 au total). Threat model : T05, T16 et T20 ✅ en place. ADR 0008 et 0009.
+
 ### 2026-12-10 — Réception des rapports
 
 - Tokens d'ingestion : création (valeur affichée une seule fois, empreinte SHA-256 stockée), liste, révocation, date de dernière utilisation, actions auditées.

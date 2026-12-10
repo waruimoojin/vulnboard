@@ -9,6 +9,7 @@ Statut de chaque contre-mesure : `prévu` → `🟡 partiel` → `✅ en place`.
 | Actif | Pourquoi c'est sensible |
 |---|---|
 | Données de vulnérabilités | Elles décrivent précisément comment attaquer l'application : très utiles à un attaquant |
+| Secrets cités dans les rapports de scan | Un rapport Gitleaks ou Trivy contient la valeur du secret trouvé |
 | Comptes utilisateurs et mots de passe | Accès au tableau de bord et aux actions admin |
 | Tokens d'API d'ingestion et token GitHub | Permettent d'injecter de faux rapports ou de lire le repo |
 | Clé de signature JWT | Permet de forger n'importe quelle session |
@@ -30,7 +31,7 @@ Statut de chaque contre-mesure : `prévu` → `🟡 partiel` → `✅ en place`.
 | T02 | S | api (TB1) | JWT forgé ou rejoué | Clé secrète forte via Sealed Secret, expiration courte, vérification `alg` stricte | Sem. 2-3 | ✅ en place |
 | T03 | S | ingestion (TB1/TB2) | Faux rapport envoyé avec un token volé | Token d'API dédié, scope `ingest` uniquement, stocké haché, révocable | Sem. 2-3 | ✅ en place |
 | T04 | T | api → postgres (TB3) | Injection SQL | ORM SQLAlchemy, requêtes paramétrées, règles Semgrep dédiées | Sem. 2-4 | prévu |
-| T05 | T | worker (TB2) | Rapport SARIF/JSON malformé ou piégé (fichier énorme, JSON imbriqué, zip bomb) | Validation par schéma Pydantic, taille max, profondeur max, timeout de parsing | Sem. 2-3 | 🟡 partiel |
+| T05 | T | worker (TB2) | Rapport SARIF/JSON malformé ou piégé (fichier énorme, JSON imbriqué, zip bomb) | Validation par schéma Pydantic, taille max, profondeur max, timeout de parsing | Sem. 2-3 | ✅ en place |
 | T06 | T | frontend (TB1) | XSS via un champ de vulnérabilité (titre ou description issus d'un scanner) | Échappement React par défaut, pas de `dangerouslySetInnerHTML`, CSP stricte | Sem. 2-3 | prévu |
 | T07 | T | supply chain (TB2) | Image modifiée ou non issue de la CI déployée dans le cluster | Signature cosign en CI, politique Kyverno `verifyImages` | Sem. 5-6 | prévu |
 | T08 | T | supply chain (TB4) | Dépendance vulnérable ou malveillante | Lockfiles, Trivy SCA bloquant, SBOM Syft, Dependabot | Sem. 4-5 | prévu |
@@ -41,10 +42,11 @@ Statut de chaque contre-mesure : `prévu` → `🟡 partiel` → `✅ en place`.
 | T13 | I | api (TB1) | Un `viewer` lit ou modifie ce qui est réservé à l'`admin` (IDOR, contrôle d'accès cassé) | Contrôle de rôle sur chaque route, tests pytest dédiés | Sem. 2-3 | ✅ en place |
 | T14 | I | postgres (TB3) | Accès direct à la base depuis un autre pod | NetworkPolicy deny-all + allow api/worker, comptes DB distincts | Sem. 6 | prévu |
 | T15 | D | api (TB1) | Saturation par requêtes massives ou très gros rapports | Rate limiting, taille max des requêtes, limites CPU/RAM des pods | Sem. 2-3 / 6 | 🟡 partiel |
-| T16 | D | worker | Boucle de parsing bloquée sur un rapport piégé | Timeout par rapport, statut `failed`, rapport mis de côté | Sem. 2-3 | prévu |
+| T16 | D | worker | Boucle de parsing bloquée sur un rapport piégé | Timeout par rapport, statut `failed`, rapport mis de côté | Sem. 2-3 | ✅ en place |
 | T17 | E | conteneurs | Évasion ou élévation via un conteneur root ou privilégié | Images non-root/distroless, Pod Security Standards `restricted`, Kyverno, `readOnlyRootFilesystem` | Sem. 5-6 | prévu |
 | T18 | E | cluster | Compte de service avec trop de droits | RBAC au moindre privilège, `automountServiceAccountToken: false` | Sem. 6 | prévu |
 | T19 | E | runtime | Shell ouvert dans un pod, binaire inattendu exécuté | Règles Falco, alertes dans Grafana et sur Discord | Sem. 7 | prévu |
+| T20 | I | worker (TB2) | Un rapport Gitleaks ou Trivy contient la valeur du secret détecté : VulnBoard deviendrait un second endroit où il fuit | Les parseurs ne lisent jamais `snippet`, `Match` ni `Code` ; message Gitleaks ignoré ; `--redact` recommandé ; rapports bruts non exposés par l'API | Sem. 2-3 | ✅ en place |
 
 Légende : **S**poofing, **T**ampering, **R**epudiation, **I**nformation disclosure, **D**enial of service, **E**levation of privilege.
 

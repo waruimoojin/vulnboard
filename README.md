@@ -2,7 +2,7 @@
 
 > Plateforme de centralisation des vulnérabilités, construite et déployée par un pipeline DevSecOps qui l'alimente avec ses propres rapports de scan.
 
-![statut](https://img.shields.io/badge/statut-en%20cours-orange) ![semaine](https://img.shields.io/badge/semaine-2%2F8-blue)
+![statut](https://img.shields.io/badge/statut-en%20cours-orange) ![semaine](https://img.shields.io/badge/semaine-3%2F8-blue)
 
 VulnBoard récupère les résultats des scanners de sécurité (Gitleaks, Semgrep, Trivy, Checkov, OWASP ZAP), les déduplique et les présente dans un tableau de bord avec suivi par gravité et par statut.
 
@@ -10,12 +10,13 @@ Le projet sert surtout de démonstration d'une chaîne DevSecOps complète : sé
 
 ## Points clés de sécurité
 
-- **Threat model STRIDE** : 19 menaces, chacune reliée à une contre-mesure, un test et une phase du projet
+- **Threat model STRIDE** : 20 menaces, chacune reliée à une contre-mesure, un test et une phase du projet
 - **Pipeline bloquant** : secrets, SAST, SCA, IaC et images scannés à chaque PR ; une faille High ou Critical bloque le merge
 - **Supply chain** : SBOM, images signées avec cosign, signature vérifiée par Kyverno avant tout déploiement
 - **Zéro port entrant** : le cluster va chercher images, manifests et rapports (modèle pull)
 - **Kubernetes durci** : RBAC minimal, NetworkPolicies deny-all, Pod Security Standards `restricted`
 - **Détection à l'exécution** : Falco, alertes dans Grafana
+- **Aucun secret recopié** : les valeurs détectées par Gitleaks ou Trivy ne sont jamais stockées par VulnBoard
 
 ## Démarrage rapide (API)
 
@@ -32,6 +33,16 @@ uvicorn app.main:app --reload --no-server-header
 ```
 
 Documentation interactive de l'API : http://localhost:8000/docs (en dev uniquement).
+
+Worker (second terminal) :
+
+```bash
+cd worker
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ../api -e ".[dev]"
+export VULNBOARD_DATABASE_URL=...   # même base que l'API, sans le secret JWT
+python -m vulnboard_worker
+```
 
 ## Documentation
 

@@ -61,7 +61,7 @@ Corps attendu :
 |---|---|
 | `tool` | `gitleaks`, `semgrep`, `trivy`, `checkov`, `hadolint` ou `zap` |
 | `source` | 1 à 200 caractères parmi lettres, chiffres, espace et `. : / # @ - _` (défaut `manual`) |
-| `report` | objet JSON : le rapport brut de l'outil |
+| `report` | objet ou liste JSON : le rapport brut de l'outil (Hadolint et Checkov produisent des listes) |
 
 Aucun autre champ n'est accepté. La réponse `202 Accepted` signifie que le rapport est **en file** (`status: pending`) : son contenu est interprété ensuite par le worker.
 

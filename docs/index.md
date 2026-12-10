@@ -20,7 +20,7 @@ Le projet a un second rôle, tout aussi important : démontrer une **chaîne Dev
 | Phase | Contenu | Statut |
 |---|---|---|
 | 1 | Conception, environnement, architecture, threat model | :white_check_mark: Terminé |
-| 2-3 | Application : API, worker, frontend, PostgreSQL | :construction: En cours (API : authentification, rôles, réception des rapports) |
+| 2-3 | Application : API, worker, frontend, PostgreSQL | :construction: En cours (API et worker faits, reste le frontend) |
 | 4 | CI sécurisée | À venir |
 | 5 | Images et infrastructure as code | À venir |
 | 6 | Kubernetes durci et GitOps | À venir |

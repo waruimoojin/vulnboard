@@ -1,0 +1,21 @@
+{
+  "version": "2.1.0",
+  "runs": [{
+    "tool": {"driver": {"name": "gitleaks", "rules": [
+      {"id": "aws-access-token", "shortDescription": {"text": "AWS Access Key"}},
+      {"id": "generic-api-key", "shortDescription": {"text": "Generic API Key"}}
+    ]}},
+    "results": [
+      {"ruleId": "aws-access-token",
+       "message": {"text": "aws-access-token has detected secret for file config/settings.py at commit 1a2b3c."},
+       "locations": [{"physicalLocation": {"artifactLocation": {"uri": "config/settings.py"},
+                      "region": {"startLine": 3, "snippet": {"text": "FAKE-SECRET-MARKER-ONE"}}}}],
+       "partialFingerprints": {"commitSha": "1a2b3c", "email": "dev@example.com"},
+       "properties": {"tags": []}},
+      {"ruleId": "generic-api-key",
+       "message": {"text": "generic-api-key has detected secret for file .env.old at commit 4d5e6f."},
+       "locations": [{"physicalLocation": {"artifactLocation": {"uri": ".env.old"},
+                      "region": {"startLine": 1, "snippet": {"text": "FAKE-SECRET-MARKER-TWO"}}}}]}
+    ]
+  }]
+}

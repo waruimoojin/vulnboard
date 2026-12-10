@@ -11,3 +11,5 @@ Chaque choix structurant du projet est consigné dans un *Architecture Decision 
 | [0005](0005-terraform-plateforme.md) | Terraform pour installer la couche plateforme | Acceptée | 2026-12-03 |
 | [0006](0006-modele-pull.md) | Modèle pull : rien ne pousse vers le cluster | Acceptée | 2026-12-10 |
 | [0007](0007-role-relu-en-base.md) | Rôle relu en base à chaque requête | Acceptée | 2026-12-10 |
+| [0008](0008-worker-modeles-partages.md) | Le worker partage les modèles de l'API, pas ses secrets | Acceptée | 2026-12-10 |
+| [0009](0009-rapport-scan-complet.md) | Un rapport est le scan complet de son outil | Acceptée | 2026-12-10 |
